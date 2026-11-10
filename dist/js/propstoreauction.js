@@ -1295,6 +1295,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         })
                     });
 
+                    const samAuctionRows = getSamAuctionRows();
+
                     $('.auclting').each((i, item) => {
                         $title = $(item).find('h6');
                         $title.addClass('h2')
@@ -1337,22 +1339,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         $badge = $desc.find('#auc' + id).hide();
                         $badgeNew = $('<span class="badge auclting__badge">');
+                        let isLiveStatus = false;
                         if (customDateStart && customDateEnd) {
                             if (moment(customDateStart) > Date.now()) {
                                 $badgeNew.addClass('orange').append(`<i class='icon'><svg><use xlink:href="#clockwise"></use></svg></i>Upcoming`);
                             } else if (moment(customDateEnd) < Date.now()) {
                                 $badgeNew.addClass('red').append(`<i class='icon'><svg><use xlink:href="#flag"></use></svg></i>Ended`);
                             } else {
-                                $badgeNew.addClass('green').append(`<i class="icon"><svg><use xlink:href="#live"></use></svg></i>Live`);    
+                                isLiveStatus = true;
+                                $badgeNew.addClass('green').append(`<i class="icon"><svg><use xlink:href="#live"></use></svg></i>Live`);
                             }
                         } else {
                             if ($badge.find('.in-progress').length) {
+                                isLiveStatus = true;
                                 $badgeNew.addClass('green').append(`<i class="icon"><svg><use xlink:href="#live"></use></svg></i>Live`);
                             } else if ($badge.find('.ended').length) {
                                 if (!$('a[name="ended"]').length) {
                                     $(item).prepend('<a name="ended">');
                                 }
                                 $badgeNew.addClass('red').append(`<i class='icon'><svg><use xlink:href="#flag"></use></svg></i>Ended`);
+                            } else if (isBiddingOpen(samAuctionRows[id])) {
+                                $badgeNew.addClass('green').append(`<i class="icon"><svg><use xlink:href="#live"></use></svg></i>Bidding Now Open`);
                             } else {
                                 $badgeNew.addClass('orange').append(`<i class='icon'><svg><use xlink:href="#clockwise"></use></svg></i>Upcoming`);
                             }
@@ -1447,6 +1454,17 @@ document.addEventListener('DOMContentLoaded', () => {
                                 $btn2.insertAfter($cat);
                             }
                         }
+
+                        // "Auction Info" button; switches to "View Livestream" while a live auction is in progress
+                        const samRow = samAuctionRows[id];
+                        const isLiveSale = samRow ? samRow.auction_type === 'L' : $type.text().trim() === 'Live';
+                        const $info = $('<a class="waves-effect waves-grey btn btn--secondary auc-button--info">');
+                        if (isLiveSale && isLiveStatus) {
+                            $info.attr('href', `/auctions/live-sale/id/${id}`).text('View Livestream');
+                        } else {
+                            $info.attr('href', `/auctions/info/id/${id}`).text('Auction Info');
+                        }
+                        $(item).find('.auclink > div').append($('<div class="unibtn">').append($info));
 
                         requestAnimationFrame(()=>$('#aucDtr').append(item));
                     });
@@ -2585,6 +2603,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     $('.auc-btn__register').attr('href', $('#register_to_bid_url').text());
                     $('.auc-btn__catalog').attr('href', $('#catalog_url').text());
+                    updateRegisterButtons();
 
                     $catalogTimer = $('.sell-cta__catalog-timer');
                     if ($catalogTimer.length) {
@@ -3581,6 +3600,50 @@ function downloadURI(uri, name) {
 
 function fixTZ(text = '') {
     return text.replaceAll('BST', '(BST)').replaceAll('CEST', '(CEST)');
+};
+
+function getSamAuctionRows() { // auction rows SAM puts into the auctions list page as JSON, by auction id
+    const rows = {};
+    document.querySelectorAll('script[data-server="server-data-json"]').forEach(script => {
+        try {
+            const data = JSON.parse(script.textContent);
+            const auctionRows = data && data.default && data.default.auctionRows;
+            if (Array.isArray(auctionRows)) auctionRows.forEach(row => rows[row.id] = row);
+        } catch (e) {}
+    });
+    return rows;
+};
+
+/**
+ * Auction content page (info.html): "Register now" links (.auc-register) for a user already registered for the auction.
+ * SAM shows the auction's login/register button (.place-bid) to guests and unregistered users, and a status ("Approved") instead of it once registered.
+ * Registered: the links become "Bid now" to the catalog; hidden with data-registered="hide" or before the catalog opens (stage "pre").
+ */
+function updateRegisterButtons() {
+    const $samButtons = $('.auctitle .unibtn');
+    if (!$samButtons.length || $samButtons.find('.place-bid').length) return; // guest or not registered
+    let catalogUrl = $('#catalog_url').text().trim();
+    if (catalogUrl) catalogUrl = catalogUrl.replace(/\/?$/, '/'); // with the slash: sam-custom.css hides links to some catalogs without it
+    $('.auc-register').each((i, link) => {
+        const $link = $(link);
+        if (!catalogUrl || $link.attr('data-registered') === 'hide' || $link.closest('[data-stage]').attr('data-stage') === 'pre') {
+            $link.hide();
+            return;
+        }
+        $link.attr('href', catalogUrl).removeAttr('target');
+        const $label = $link.find('.auc-register__label');
+        if ($label.length) {
+            $label.text('Bid now');
+        } else {
+            const text = $link.contents().filter((i, node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim())[0];
+            if (text) text.textContent = text.textContent.replace(/\S(.*\S)?/, 'Bid now');
+        }
+    });
+};
+
+function isBiddingOpen(row) { // live auction with the catalog released (start bidding date passed); SAM dates are UTC
+    if (!row || row.auction_type !== 'L' || !row.start_bidding_date) return false;
+    return !moment.utc(row.start_bidding_date, 'YYYY-MM-DD HH:mm:ss').isAfter(moment());
 };
 
 window.alert = function (text) { // prevent sam alert
