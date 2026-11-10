@@ -23744,6 +23744,7 @@ footer .auclting {
   -webkit-flex: 1 1 100%;
       -ms-flex: 1 1 100%;
           flex: 1 1 100%;
+  min-width: 0;
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -23782,11 +23783,14 @@ footer .auclting {
   display: -webkit-flex;
   display: -ms-flexbox;
   display: flex;
+  -webkit-flex-wrap: wrap;
+      -ms-flex-wrap: wrap;
+          flex-wrap: wrap;
+  gap: .5em 2em;
 }
 
 .auclist.auchome .auclting__type, .auclist.auchome .auclting__date, .auclist.auchome .auclting__lots {
   position: relative;
-  margin-left: 2em;
   padding-left: 2em;
   font-weight: 500;
 }
@@ -23812,18 +23816,20 @@ footer .auclting {
 
 .auclist.auchome .auclink {
   margin-top: 2.5em;
-  white-space: nowrap;
+}
+
+.auclist.auchome .auclink > div {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+      -ms-flex-wrap: wrap;
+          flex-wrap: wrap;
+  gap: 1em;
 }
 
 .auclist.auchome .auclink .btn + .btn--secondary, .auclist.auchome .auclink .btn-large + .btn--secondary, .auclist.auchome .auclink .btn-small + .btn--secondary, .auclist.auchome .auclink .btn-extra-small + .btn--secondary {
-  margin-left: 1em;
-}
-
-.auclist.auchome .auclink .unibtn {
-  display: inline;
-}
-
-.auclist.auchome .auclink .unibtn + .unibtn {
   margin-left: 1em;
 }
 
@@ -23916,8 +23922,10 @@ footer .auclting {
     width: 12px;
     height: 12px;
   }
-  .auclist.auchome .auclting__type, .auclist.auchome .auclting__date, .auclist.auchome .auclting__lots {
-    margin-left: 1em;
+  .auclist.auchome .auclting__details {
+    -webkit-column-gap: 1em;
+       -moz-column-gap: 1em;
+            column-gap: 1em;
   }
 }
 
@@ -23975,6 +23983,7 @@ footer .auclting {
     -webkit-align-items: center;
         -ms-flex-align: center;
             align-items: center;
+    row-gap: 0;
   }
   .auclist.auchome .auclting__type, .auclist.auchome .auclting__date, .auclist.auchome .auclting__lots {
     margin: .5em 0 0;
@@ -23982,16 +23991,18 @@ footer .auclting {
   .auclist.auchome .auclink {
     max-width: 320px;
     margin-top: 1.5em;
-    white-space: normal;
+  }
+  .auclist.auchome .auclink > div {
+    -webkit-box-orient: vertical;
+    -webkit-box-direction: normal;
+    -webkit-flex-direction: column;
+        -ms-flex-direction: column;
+            flex-direction: column;
   }
   .auclist.auchome .auclink .btn, .auclist.auchome .auclink .btn-large, .auclist.auchome .auclink .btn-small, .auclist.auchome .auclink .btn-extra-small {
     width: 100%;
   }
-  .auclist.auchome .auclink .unibtn {
-    display: block;
-  }
-  .auclist.auchome .auclink .btn + .btn--secondary, .auclist.auchome .auclink .btn-large + .btn--secondary, .auclist.auchome .auclink .btn-small + .btn--secondary, .auclist.auchome .auclink .btn-extra-small + .btn--secondary,
-  .auclist.auchome .auclink .unibtn + .unibtn {
+  .auclist.auchome .auclink .btn + .btn--secondary, .auclist.auchome .auclink .btn-large + .btn--secondary, .auclist.auchome .auclink .btn-small + .btn--secondary, .auclist.auchome .auclink .btn-extra-small + .btn--secondary {
     margin: 1em 0 0;
   }
 }

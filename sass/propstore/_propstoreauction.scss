@@ -59,6 +59,7 @@ $imgSizeS: 240px;
 
 	.aucdes {
 		flex: 1 1 100%;
+		min-width: 0; // don't grow wider than the card because of its content
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
@@ -81,11 +82,12 @@ $imgSizeS: 240px;
 
 	.auclting__details {
 		display: flex;
+		flex-wrap: wrap;
+		gap: .5em 2em;
 	}
 
 	.auclting__type, .auclting__date, .auclting__lots {
 		position: relative;
-		margin-left: 2em;
 		padding-left: 2em;
 		font-weight: 500;
 
@@ -111,17 +113,14 @@ $imgSizeS: 240px;
 
 	.auclink {
 		margin-top: 2.5em;
-		white-space: nowrap;
+
+		> div {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 1em;
+		}
 
 		.btn + .btn--secondary {
-			margin-left: 1em;
-		}
-
-		.unibtn {
-			display: inline;
-		}
-
-		.unibtn + .unibtn {
 			margin-left: 1em;
 		}
 	}
@@ -222,8 +221,8 @@ $imgSizeS: 240px;
 			}
 		}
 
-		.auclting__type, .auclting__date, .auclting__lots {
-			margin-left: 1em;
+		.auclting__details {
+			column-gap: 1em;
 		}
 	}
 }
@@ -282,6 +281,7 @@ $imgSizeS: 240px;
 		.auclting__details {
 			flex-direction: column;
 			align-items: center;
+			row-gap: 0;
 		}
 
 		.auclting__type, .auclting__date, .auclting__lots {
@@ -291,18 +291,16 @@ $imgSizeS: 240px;
 		.auclink {
 			max-width: $imgSizeM;
 			margin-top: 1.5em;
-			white-space: normal;
+
+			> div {
+				flex-direction: column;
+			}
 
 			.btn {
 				width: 100%;
 			}
 
-			.unibtn {
-				display: block;
-			}
-
-			.btn + .btn--secondary,
-			.unibtn + .unibtn {
+			.btn + .btn--secondary {
 				margin: 1em 0 0;
 			}
 		}
