@@ -853,9 +853,41 @@ body.search-index {
 		justify-content: center;
 	}
 
-	.auccatalog__nav-perpage,
 	.auccatalog__nav-view {
 		display: none;
+	}
+
+	.auccatalog__nav-perpage {
+		margin-right: 1rem;
+	}
+
+	.auccatalog__nav-perpage-label {
+		display: none;
+	}
+
+	// SAM paginator: Previous | 1 2 3 4 5 6 7 8 ... 29 [input] | Next
+	// hide Previous and keep the first, the last, the selected page,
+	// 1 page before it and 2 after it (3 after on the first page)
+	.auccatalog__nav-paginator .paginator {
+		.arrow:first-child,
+		.arrow:first-child + .break,
+		.page {
+			display: none;
+		}
+
+		.break + .page,
+		.selected + .page,
+		.selected + .page + .page,
+		.break + .selected + .page + .page + .page {
+			display: inline-block;
+		}
+
+		// separate rule: a browser without :has() drops the whole selector list
+		.page:has(+ .selectdrp),
+		.page:has(+ .break),
+		.page:has(+ .selected) {
+			display: inline-block;
+		}
 	}
 
 	.auccatalog .cards__inner {

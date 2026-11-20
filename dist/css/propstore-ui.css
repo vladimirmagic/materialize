@@ -25480,9 +25480,30 @@ body.search-index .categories-match {
         -ms-flex-pack: center;
             justify-content: center;
   }
-  .auccatalog__nav-perpage,
   .auccatalog__nav-view {
     display: none;
+  }
+  .auccatalog__nav-perpage {
+    margin-right: 1rem;
+  }
+  .auccatalog__nav-perpage-label {
+    display: none;
+  }
+  .auccatalog__nav-paginator .paginator .arrow:first-child,
+  .auccatalog__nav-paginator .paginator .arrow:first-child + .break,
+  .auccatalog__nav-paginator .paginator .page {
+    display: none;
+  }
+  .auccatalog__nav-paginator .paginator .break + .page,
+  .auccatalog__nav-paginator .paginator .selected + .page,
+  .auccatalog__nav-paginator .paginator .selected + .page + .page,
+  .auccatalog__nav-paginator .paginator .break + .selected + .page + .page + .page {
+    display: inline-block;
+  }
+  .auccatalog__nav-paginator .paginator .page:has(+ .selectdrp),
+  .auccatalog__nav-paginator .paginator .page:has(+ .break),
+  .auccatalog__nav-paginator .paginator .page:has(+ .selected) {
+    display: inline-block;
   }
   .auccatalog .cards__inner {
     -webkit-flex-wrap: wrap;
