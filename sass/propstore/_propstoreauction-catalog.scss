@@ -866,11 +866,12 @@ body.search-index {
 	}
 
 	// SAM paginator: Previous | 1 2 3 4 5 6 7 8 ... 29 [input] | Next
-	// hide Previous and keep the first, the last, the selected page,
-	// 1 page before it and 2 after it (3 after on the first page)
+	// hide Previous, Next, separators and the page input; keep the first, the last,
+	// the selected page, 1 page before it and 2 after it (3 after on the first page)
 	.auccatalog__nav-paginator .paginator {
-		.arrow:first-child,
-		.arrow:first-child + .break,
+		.arrow,
+		.break,
+		.selectdrp,
 		.page {
 			display: none;
 		}
@@ -949,8 +950,8 @@ body.search-index {
 
 @media #{$small-and-down} {
 	.auccatalog__nav-paginator {
-		.paginator {
-			transform: scale(.8);
+		.paginator > * {
+			margin: 0 .3rem;
 		}
 
 		.paginator * {

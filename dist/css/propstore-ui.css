@@ -25489,8 +25489,9 @@ body.search-index .categories-match {
   .auccatalog__nav-perpage-label {
     display: none;
   }
-  .auccatalog__nav-paginator .paginator .arrow:first-child,
-  .auccatalog__nav-paginator .paginator .arrow:first-child + .break,
+  .auccatalog__nav-paginator .paginator .arrow,
+  .auccatalog__nav-paginator .paginator .break,
+  .auccatalog__nav-paginator .paginator .selectdrp,
   .auccatalog__nav-paginator .paginator .page {
     display: none;
   }
@@ -25555,9 +25556,8 @@ body.search-index .categories-match {
 }
 
 @media only screen and (max-width: 600px) {
-  .auccatalog__nav-paginator .paginator {
-    -webkit-transform: scale(0.8);
-            transform: scale(0.8);
+  .auccatalog__nav-paginator .paginator > * {
+    margin: 0 .3rem;
   }
   .auccatalog__nav-paginator .paginator * {
     font-size: 16px;
