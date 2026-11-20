@@ -147,6 +147,16 @@ body.search-index {
 
 		a { margin: 0; }
 	}
+
+	.arrow__icon { // added by propstoreauction.js, shown on mobile instead of the text
+		display: none;
+		width: 20px;
+		height: 20px;
+	}
+
+	.arrow:first-child .arrow__icon {
+		transform: rotate(180deg);
+	}
 }
 
 .auccatalog__nav-view {
@@ -866,14 +876,18 @@ body.search-index {
 	}
 
 	// SAM paginator: Previous | 1 2 3 4 5 6 7 8 ... 29 [input] | Next
-	// hide Previous, Next, separators and the page input; keep the first, the last,
+	// arrow icons instead of Previous / Next, no separators and page input; keep the first, the last,
 	// the selected page, 1 page before it and 2 after it (3 after on the first page)
 	.auccatalog__nav-paginator .paginator {
-		.arrow,
+		.arrow__text,
 		.break,
 		.selectdrp,
 		.page {
 			display: none;
+		}
+
+		.arrow__icon {
+			display: inline-flex;
 		}
 
 		.break + .page,

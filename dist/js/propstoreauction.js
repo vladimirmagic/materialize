@@ -34,6 +34,19 @@ const getParedAuction = (id) => {
     return null;
 }
 
+/**
+ * SAM paginator moved into .auccatalog__nav-paginator: adds arrow icons to Previous / Next.
+ * On mobile the icons replace the text (propstoreauction-catalog.scss).
+ */
+const addPaginatorArrows = () => {
+    $('.auccatalog__nav-paginator .paginator .arrow').each((i, arrow) => {
+        const $link = $(arrow).children('a');
+        const $target = $link.length ? $link : $(arrow); // no link: Previous on the first page, Next on the last
+        $target.wrapInner('<span class="arrow__text">');
+        $target.append('<i class="icon arrow__icon"><svg><use xlink:href="#arrow-right"></use></svg></i>');
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     if (window.location.href.includes('#nomaterialize')) { // don't materialize
         document.querySelectorAll('[data-v2]').forEach(item => item.remove());
@@ -1272,6 +1285,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     $itemsPerPage.removeAttr('id').addClass('auccatalog__nav-perpage-select');
                     $('.auccatalog__nav-perpage--header .input-field').append($itemsPerPage);
                     $('.auccatalog__nav-paginator').append($('#blkPaginatorBottom_ctl'));
+                    addPaginatorArrows();
                     const $pageselector = $('<div class="input-field input-field--select">');
                     // if ($('.pageselector').length > 1) {
                     //     $('.pageselector:last-child').remove();
@@ -1700,6 +1714,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const results = $('.page:contains("Results:")').html();
                     $('.auccatalog__nav-results').html(results.replace('<b>Results:</b>&nbsp;Viewing&nbsp;items&nbsp;', 'Results:&nbsp;'));
                     $('.auccatalog__nav-paginator').append($('#blkPaginatorTop_ctl'));
+                    addPaginatorArrows();
                     $('.pageselector').wrap('<div class="input-field input-field--select" />');
                     $('.grid_list .com').remove();
                     $('.grid_list .lst').html('<i class="icon"><svg><use xlink:href="#view-list"></use></svg></i>');
@@ -2344,6 +2359,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     $itemsPerPage.removeAttr('id').addClass('auccatalog__nav-perpage-select');
                     $('.auccatalog__nav-perpage--header .input-field').append($itemsPerPage);
                     $('.auccatalog__nav-paginator').append($('#c2_ctl'));
+                    addPaginatorArrows();
                     const $pageselector = $('<div class="input-field input-field--select">');
                     if ($('.pageselector').length > 1) {
                         $('.pageselector:last-child').remove();
