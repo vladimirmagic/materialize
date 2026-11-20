@@ -25556,6 +25556,18 @@ body.search-index .categories-match {
 }
 
 @media only screen and (max-width: 600px) {
+  .auccatalog__nav-perpage {
+    margin-right: .5rem;
+  }
+  .auccatalog__nav-perpage .input-field {
+    width: 4.25rem;
+  }
+  .auccatalog__nav-perpage input.select-dropdown {
+    padding: 0 28px 0 10px;
+  }
+  .auccatalog__nav-perpage .caret {
+    right: 8px;
+  }
   .auccatalog__nav-paginator .paginator > * {
     margin: 0 .3rem;
   }

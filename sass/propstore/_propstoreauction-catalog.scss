@@ -949,6 +949,22 @@ body.search-index {
 
 
 @media #{$small-and-down} {
+	.auccatalog__nav-perpage {
+		margin-right: .5rem;
+
+		.input-field {
+			width: 4.25rem;
+		}
+
+		input.select-dropdown {
+			padding: 0 28px 0 10px;
+		}
+
+		.caret {
+			right: 8px;
+		}
+	}
+
 	.auccatalog__nav-paginator {
 		.paginator > * {
 			margin: 0 .3rem;
