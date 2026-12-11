@@ -3211,7 +3211,7 @@ document.addEventListener('DOMContentLoaded', () => {
                  */
                 const id = window.location.pathname.split('/register/confirm-shipping/id/');
                 if (id.length && id.length > 1) {
-                    redirectPage(URL_PROPSTORE + 'auctionRegistration.action?auctionId=' + id[1]);
+                    redirectPage(URL_PROPSTORE + 'auctionRegistration.action?auctionId=' + id[1], true);
                 }
 
                 /**
@@ -3364,7 +3364,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const scroll = $(window).scrollTop();
                         if (scroll > 100) params.append('sc', String(Math.round(scroll)));
                     }
-                    redirectPage(URL_PROPSTORE + action + '?' + params.toString());
+                    redirectPage(URL_PROPSTORE + action + '?' + params.toString(), true);
                 }
 
                 function openAuctionRegistration (id) {
@@ -3373,7 +3373,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     let params = '&d=2&ru=' + encodeURIComponent(window.location.pathname + '?' + ruParams.toString());
                     const scroll = $(window).scrollTop();
                     if (scroll > 100) params += '&sc=' + String(Math.round(scroll));
-                    redirectPage(URL_PROPSTORE + 'auctionRegistration.action?auctionId=' + id + params);
+                    redirectPage(URL_PROPSTORE + 'auctionRegistration.action?auctionId=' + id + params, true);
                 }
 
                 function reloadPage () {
@@ -3381,9 +3381,35 @@ document.addEventListener('DOMContentLoaded', () => {
                     window.location.reload();
                 }
 
-                function redirectPage (url) {
+                function redirectPage (url, keepVisitSource) {
                     $('.loader-block').show();
-                    window.location.href = url.replace(/\/+/g,'/').replace(/^https:\//,'https://');
+                    url = url.replace(/\/+/g,'/').replace(/^https:\//,'https://');
+                    if (keepVisitSource) url = addGoogleLinker(url);
+                    window.location.href = url;
+                }
+
+                /*
+                 * Keep the visitor's source when this page sends them to propstore.com in code (Airborne, Nov 2026).
+                 * Google's tag adds its cross-site marker (_gl) when someone presses an ordinary link to the other
+                 * site, but not when the page moves with window.location, so these visits started again on
+                 * propstore.com, credited to the auction site. This puts the address on a hidden link, lets
+                 * Google's tag mark it just as it marks a pressed link, and returns the marked address. Without
+                 * the Google tag, or before the visitor has accepted analytics cookies, nothing is added.
+                 */
+                function addGoogleLinker (url) {
+                    try {
+                        const link = document.createElement('a');
+                        link.href = url;
+                        if (link.hostname === window.location.hostname) return url;
+                        link.style.display = 'none';
+                        document.body.appendChild(link);
+                        link.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window }));
+                        const marked = link.href;
+                        link.remove();
+                        return marked;
+                    } catch (e) {
+                        return url;
+                    }
                 }
 
                 if (params && params.get('sc') && !params.get('ru')) {
