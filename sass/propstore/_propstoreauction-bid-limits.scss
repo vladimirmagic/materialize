@@ -1,0 +1,173 @@
+// Bid limits on timed auctions (SAM 6.5): SAM's "Bid Limit / Amount Remaining" note and the notices
+// that propstoreauction.js adds (bidLimit* functions). !important overrides SAM's and Materialize's own rules.
+
+$bid-limit-bg: #F6F4E9;
+$bid-limit-border: #D5D5D9;
+$bid-limit-text: #2E2E40;
+$bid-limit-accent: #805FB4;
+$bid-limit-accent-dark: #6A4D99;
+
+// "Bid limit reached" panel and "Your bid was not placed" banner
+.bid-limit-notice {
+	margin: 12px 0;
+	padding: 12px 14px;
+	border: 1px solid $bid-limit-border;
+	border-left: 4px solid $bid-limit-text;
+	background: $bid-limit-bg;
+	color: $bid-limit-text;
+	font-size: 14px;
+	line-height: 1.45;
+	text-align: left;
+
+	.card & {
+		margin: 8px 0 0;
+		padding: 10px 12px;
+		font-size: 13px;
+	}
+}
+
+.bid-limit-notice__title {
+	margin: 0 0 4px;
+	font-weight: 700;
+}
+
+.bid-limit-notice__text {
+	margin: 0 0 10px;
+}
+
+// both selectors: the first one outweighs link rules scoped to a container
+.bid-limit-notice a.bid-limit-notice__btn,
+a.bid-limit-notice__btn {
+	display: inline-block !important;
+	height: auto !important;
+	padding: 9px 16px !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: $bid-limit-accent !important;
+	box-shadow: none !important;
+	color: #FFFFFF !important;
+	font-weight: 700 !important;
+	font-size: 13px !important;
+	line-height: 1.3 !important;
+	letter-spacing: .04em;
+	text-decoration: none !important;
+	text-transform: uppercase;
+	opacity: 1 !important;
+
+	&:hover {
+		background: $bid-limit-accent-dark !important;
+		color: #FFFFFF !important;
+	}
+}
+
+// refused bid: fixed at the top of the page
+.bid-limit-notice--banner {
+	position: fixed;
+	top: 16px;
+	left: 50%;
+	z-index: 10000;
+	width: calc(100% - 32px);
+	max-width: 560px;
+	margin: 0;
+	padding-right: 44px;
+	transform: translateX(-50%);
+}
+
+.bid-limit-notice__close {
+	position: absolute;
+	top: 6px;
+	right: 8px;
+	padding: 4px 8px;
+	border: 0;
+	background: none;
+	color: $bid-limit-text;
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+// SAM's note under the bid box: "Bid Limit: $50,000 Amount Remaining: $27,400".
+// Only on catalogue cards and the lot page, where the script adds .bid-limit-help under it.
+.aucproduct__card .outstanding-position.note,
+.aucproduct__form .outstanding-position.note {
+	display: block !important;
+	margin: 8px 0 0 !important;
+	padding: 8px 12px !important;
+	border-left: 4px solid $bid-limit-accent !important;
+	background: $bid-limit-bg !important;
+	color: $bid-limit-text !important;
+	font-weight: 400 !important;
+	font-size: 13px !important;
+	line-height: 1.5 !important;
+	text-align: left !important;
+
+	.exratetip {
+		color: $bid-limit-text !important;
+		font-weight: 700 !important;
+	}
+}
+
+// desktop: Amount Remaining on its own line
+@media #{$medium-and-up} {
+	.aucproduct__card .outstanding-position.note .exratetip:first-of-type::after,
+	.aucproduct__form .outstanding-position.note .exratetip:first-of-type::after {
+		content: '';
+		display: block;
+	}
+}
+
+// (i) and "Increase my limit" under the note, drawn as one panel with it
+.bid-limit-help {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+	margin: 0 0 8px;
+	padding: 0 12px 8px;
+	border-left: 4px solid $bid-limit-accent;
+	background: $bid-limit-bg;
+	color: $bid-limit-text;
+	font-size: 13px;
+	line-height: 1.5;
+	text-align: left;
+}
+
+.bid-limit-help__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	padding: 0 !important;
+	border: 1.5px solid $bid-limit-accent !important;
+	border-radius: 50%;
+	background: transparent !important;
+	box-shadow: none !important;
+	color: $bid-limit-accent !important;
+	font: 700 11px/1 Georgia, serif;
+	font-style: italic;
+	cursor: pointer;
+}
+
+.bid-limit-help__link {
+	&,
+	&:visited {
+		color: $bid-limit-accent !important;
+		font-weight: 700;
+		text-decoration: underline !important;
+	}
+}
+
+.bid-limit-help__pop {
+	flex-basis: 100%;
+	margin-top: 4px;
+	padding: 8px 10px;
+	border: 1px solid $bid-limit-border;
+	background: #FFFFFF;
+	font-size: 12.5px;
+
+	&[hidden] {
+		display: none;
+	}
+}

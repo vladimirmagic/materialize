@@ -727,6 +727,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     }
 
+                    bidLimitLotNotice(); // bid limits: limit note, "Bid limit reached" panel, outbid text and increment message
+
                     let isRegisterToBid = false;
                     let isLoginToBid = false;
                     $btnPlaceBid = $('.bidfrm .place-bid');
@@ -2238,6 +2240,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             $row.append($reserveNotMet);
                             $cardItem.find('.aucproduct__card-details').append($row);
                         }
+
+                        bidLimitCardNotice($(item), $cardItem); // bid limits: the same per card; outside if (!isExist) to follow SAM's ajax updates
                     }
 
                     $('.item-block').each((i, item) => {
@@ -3689,5 +3693,218 @@ function isBiddingOpen(row) { // live auction with the catalog released (start b
 };
 
 window.alert = function (text) { // prevent sam alert
-    console.log('Alert: ' + text); return true;
+    console.log('Alert: ' + text);
+    if (bidLimitIsMessage(text)) bidLimitShowRefused(String(text), true); // SAM reports a bid refused by the bid limit with alert()
+    return true;
 };
+
+/**
+ * BID LIMITS (timed auctions, SAM 6.5). SAM enforces a bidder's limit itself; this shows its messages in our design
+ * and links to the FAQ on how to raise the limit. Styles: sass/propstore/_propstoreauction-bid-limits.scss.
+ *
+ * SAM markup this relies on (re-check after a SAM upgrade):
+ *   .outstanding-position.note  "Bid Limit: $<span.exratetip>50,000</span> Amount Remaining: $<span.exratetip>27,400</span>"
+ *                               (inside the bid block on cards; inside the .maxbid label on the lot page)
+ *   .bdinfo                     "Outstanding limit exceeded (Amount Remaining: $0)", shown when SAM removes the bid form
+ *   .max-bid-warning            inline validation, e.g. "Your bid is not a valid increment. Please bid $A or $B"
+ *   .outbid / .youre-winning    status next to the current bid
+ *   input.timed-maxbid          max bid box; SAM pre-fills it with the bidder's existing max bid
+ *   .item-askingbid .exratetip  asking bid on cards; #asking on the lot page
+ *
+ * What it does:
+ *   1. Refused bid: SAM reports it with alert(), suppressed above -> "Your bid was not placed" banner,
+ *      shown again on the next page load within 2 minutes in case the page navigates straight after
+ *   2. At the limit: "Bid limit reached" panel with an "Increase my limit" button where the bid form used to be
+ *   3. Limit note: (i) explanation and an "Increase my limit" link under it
+ *   4. Outbid: "Outbid! Increase your bid limit to keep bidding." when the limit can't cover the asking bid
+ *   5. Increments: SAM's suggested amounts are cut to those within the bidder's limit for the lot
+ */
+const BID_LIMIT_STORAGE_KEY = 'psBidLimitRefused';
+const BID_LIMIT_STORAGE_MAX_AGE = 2 * 60 * 1000; // show a stored refusal on the next page load within 2 minutes
+
+function bidLimitFaqUrl() { // FAQ on the Propstore site of this environment (URL_PROPSTORE comes from SAM's Custom Public Header)
+    return URL_PROPSTORE.replace(/\/?$/, '/') + 'general-faqs/#increase-bid-limit';
+}
+
+function bidLimitIsMessage(text) {
+    return /outstanding limit|limit exceeded|exceed[a-z]*\b[^.]*\blimit/i.test(String(text || ''));
+}
+
+function bidLimitRemaining(text) {
+    const match = String(text || '').match(/amount remaining:?\s*([^\s)]+)/i);
+    return match ? match[1] : '';
+}
+
+function bidLimitNotice(title, text, extraClass) {
+    const $notice = $('<div class="bid-limit-notice" role="status">').addClass(extraClass || '');
+    $notice.append($('<p class="bid-limit-notice__title">').text(title));
+    $notice.append($('<p class="bid-limit-notice__text">').text(text));
+    $notice.append($('<a class="bid-limit-notice__btn">').attr('href', bidLimitFaqUrl()).text('Increase my limit'));
+    $notice.on('click', e => e.stopPropagation()); // cards redirect on click
+    return $notice;
+}
+
+function bidLimitAtLimitText(source) {
+    const remaining = bidLimitRemaining(source);
+    return 'You have reached your bid limit for this auction' + (remaining ? ' (' + remaining + ' remaining)' : '') +
+        '. To raise it, send us proof of purchasing power, such as a bank statement or a paid invoice for a similar purchase.';
+}
+
+function bidLimitShowRefused(text, persist) {
+    if (persist) {
+        try {
+            sessionStorage.setItem(BID_LIMIT_STORAGE_KEY, JSON.stringify({ text, time: Date.now() }));
+        } catch (e) {}
+    }
+    if (typeof $ === 'undefined' || !document.body) return;
+    $('.bid-limit-notice--banner').remove();
+    const remaining = bidLimitRemaining(text);
+    const $banner = bidLimitNotice(
+        'Your bid was not placed',
+        'This bid would take you over your bid limit for this auction' + (remaining ? ' (' + remaining + ' remaining)' : '') +
+        '. To raise your limit, send us proof of purchasing power, such as a bank statement or a paid invoice for a similar purchase.',
+        'bid-limit-notice--banner'
+    ).attr('role', 'alert');
+    const $close = $('<button type="button" class="bid-limit-notice__close" aria-label="Close">&times;</button>');
+    $close.on('click', () => {
+        $banner.remove();
+        try {
+            sessionStorage.removeItem(BID_LIMIT_STORAGE_KEY); // seen and closed: don't show it again on the next page
+        } catch (e) {}
+    });
+    $banner.append($close);
+    $('body').append($banner);
+}
+
+function bidLimitShowStored() {
+    let stored = null;
+    try {
+        stored = JSON.parse(sessionStorage.getItem(BID_LIMIT_STORAGE_KEY) || 'null');
+        sessionStorage.removeItem(BID_LIMIT_STORAGE_KEY);
+    } catch (e) {}
+    if (stored && stored.text && Date.now() - stored.time < BID_LIMIT_STORAGE_MAX_AGE) {
+        bidLimitShowRefused(stored.text, false);
+    }
+}
+
+function bidLimitEnhanceNote($scope) {
+    $scope.find('.outstanding-position').each((i, note) => {
+        const $note = $(note);
+        if ($note.next('.bid-limit-help').length) return;
+        const $help = $('<span class="bid-limit-help">');
+        const $icon = $('<span class="bid-limit-help__icon" role="button" tabindex="0" aria-label="About bid limits" aria-expanded="false">i</span>');
+        const $pop = $('<span class="bid-limit-help__pop" hidden>').text(
+            'Bid limits apply to new bidders. To increase yours, email support@propstore.com with proof of purchasing power, such as a bank statement or a paid invoice for a similar purchase.'
+        );
+        $icon.on('keydown', e => { if (e.key === 'Enter' || e.key === ' ') $icon.trigger('click'); });
+        $icon.on('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            const open = $pop.prop('hidden');
+            $pop.prop('hidden', !open);
+            $icon.attr('aria-expanded', open ? 'true' : 'false');
+        });
+        const $link = $('<a class="bid-limit-help__link">').attr('href', bidLimitFaqUrl()).text('Increase my limit');
+        $help.append($icon, $link, $pop);
+        $help.on('click', e => e.stopPropagation()); // cards redirect on click; labels focus the input
+        $help.insertAfter($note);
+    });
+}
+
+function bidLimitNumber(str) {
+    const match = String(str == null ? '' : str).replace(/,/g, '').match(/\d+(\.\d+)?/);
+    return match ? parseFloat(match[0]) : null;
+}
+
+function bidLimitMoney(symbol, amount) {
+    return (symbol || '$') + Number(amount).toLocaleString('en-US');
+}
+
+// Amount of the bidder's limit still free, from the note under the bid box or, at the limit, from .bdinfo
+function bidLimitRemainingAmount($scope) {
+    const $amounts = $scope.find('.outstanding-position .exratetip');
+    if ($amounts.length > 1) return bidLimitNumber($amounts.eq(1).text());
+    const $info = $scope.find('.bdinfo').filter((i, el) => bidLimitIsMessage($(el).text()));
+    if ($info.length) return bidLimitNumber(bidLimitRemaining($info.first().text()));
+    return null;
+}
+
+// Most this bidder can bid on this lot: remaining limit, plus their own max bid if they are winning it
+// (raising your own winning bid only uses the difference). Returns null when it can't be worked out.
+function bidLimitLotCap($scope) {
+    const remaining = bidLimitRemainingAmount($scope);
+    if (remaining === null) return null;
+    if (!$scope.find('.youre-winning').length) return remaining;
+    const $input = $scope.find('input.timed-maxbid, .maxbid input[type="text"], .mxbid-input input[type="text"]').first();
+    const ownMax = $input.length ? bidLimitNumber($input.prop('defaultValue')) : null;
+    return ownMax === null ? null : remaining + ownMax;
+}
+
+// "Outbid! Increase your bid now!" -> "Outbid! Increase your bid limit to keep bidding." when the limit
+// can't cover the asking bid (outbid lots don't hold any of the limit, so the remaining amount is the cap).
+function bidLimitOutbidText($scope) {
+    const remaining = bidLimitRemainingAmount($scope);
+    const asking = bidLimitNumber($scope.find('.item-askingbid .exratetip, #asking').first().text());
+    const blocked = remaining !== null && (remaining <= 0 || (asking !== null && remaining < asking));
+    $scope.find('.outbid').each((i, el) => {
+        const $el = $(el);
+        if ($el.data('bidLimitOrig') === undefined) $el.data('bidLimitOrig', $el.text());
+        const wanted = blocked ? 'Outbid! Increase your bid limit to keep bidding.' : $el.data('bidLimitOrig');
+        if ($el.text() !== wanted) $el.text(wanted);
+    });
+}
+
+// SAM's "Your bid is not a valid increment. Please bid $A or $B": only suggest amounts within the limit.
+function bidLimitWatchIncrementWarnings($scope, getScope) {
+    $scope.find('.max-bid-warning').each((i, el) => {
+        if (el.dataset.bidLimitWatched) return;
+        el.dataset.bidLimitWatched = '1';
+        const fix = () => {
+            const current = el.textContent;
+            if (!current || current === el.dataset.bidLimitText || !/increment/i.test(current)) return;
+            const amounts = current.match(/[$£€]\s?[\d,]+(\.\d+)?/g);
+            const cap = bidLimitLotCap(getScope());
+            if (!amounts || cap === null) return;
+            const fits = amounts.filter(a => bidLimitNumber(a) <= cap);
+            if (fits.length === amounts.length) return;
+            const symbol = amounts[0].trim()[0];
+            const message = fits.length
+                ? 'Your bid is not a valid increment. The highest bid you can place within your bid limit is ' + fits[fits.length - 1].replace(/\s/g, '') + '.'
+                : 'This bid is over your bid limit. The most you can bid on this lot is ' + bidLimitMoney(symbol, cap) + '.';
+            el.dataset.bidLimitText = message;
+            el.textContent = message;
+        };
+        new MutationObserver(fix).observe(el, { childList: true, characterData: true, subtree: true });
+        fix();
+    });
+}
+
+function bidLimitCardNotice($item, $cardItem) {
+    bidLimitEnhanceNote($cardItem);
+    bidLimitOutbidText($item.add($cardItem));
+    bidLimitWatchIncrementWarnings($cardItem, () => $item.add($cardItem));
+    const $info = $item.add($cardItem).find('.bdinfo').filter((i, el) => bidLimitIsMessage($(el).text()));
+    const $existing = $cardItem.find('.bid-limit-notice');
+    if (!$info.length) {
+        $existing.remove();
+        return;
+    }
+    const source = $info.first().text();
+    if ($existing.length && $existing.data('source') === source) return;
+    $existing.remove();
+    const $notice = bidLimitNotice('Bid limit reached', bidLimitAtLimitText(source)).data('source', source);
+    $cardItem.find('.card__bid').append($notice);
+}
+
+function bidLimitLotNotice() {
+    bidLimitEnhanceNote($('.aucproduct__form'));
+    bidLimitOutbidText($('body'));
+    bidLimitWatchIncrementWarnings($('body'), () => $('body'));
+    const $info = $('.bdinfo').filter((i, el) => bidLimitIsMessage($(el).text()));
+    $('.aucproduct .bid-limit-notice').remove();
+    if (!$info.length) return;
+    const $notice = bidLimitNotice('Bid limit reached', bidLimitAtLimitText($info.first().text()));
+    $notice.insertBefore('.aucproduct__form');
+}
+
+document.addEventListener('DOMContentLoaded', bidLimitShowStored); // refused bid from the previous page

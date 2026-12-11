@@ -26851,3 +26851,182 @@ body.my-items .categories-match {
     width: 48px;
   }
 }
+
+.bid-limit-notice {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #D5D5D9;
+  border-left: 4px solid #2E2E40;
+  background: #F6F4E9;
+  color: #2E2E40;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.card .bid-limit-notice, .card-blog .bid-limit-notice {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.bid-limit-notice__title {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+
+.bid-limit-notice__text {
+  margin: 0 0 10px;
+}
+
+.bid-limit-notice a.bid-limit-notice__btn,
+a.bid-limit-notice__btn {
+  display: inline-block !important;
+  height: auto !important;
+  padding: 9px 16px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #805FB4 !important;
+  -webkit-box-shadow: none !important;
+          box-shadow: none !important;
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  line-height: 1.3 !important;
+  letter-spacing: .04em;
+  text-decoration: none !important;
+  text-transform: uppercase;
+  opacity: 1 !important;
+}
+
+.bid-limit-notice a.bid-limit-notice__btn:hover,
+a.bid-limit-notice__btn:hover {
+  background: #6A4D99 !important;
+  color: #FFFFFF !important;
+}
+
+.bid-limit-notice--banner {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  z-index: 10000;
+  width: calc(100% - 32px);
+  max-width: 560px;
+  margin: 0;
+  padding-right: 44px;
+  -webkit-transform: translateX(-50%);
+          transform: translateX(-50%);
+}
+
+.bid-limit-notice__close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: #2E2E40;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.aucproduct__card .outstanding-position.note,
+.aucproduct__form .outstanding-position.note {
+  display: block !important;
+  margin: 8px 0 0 !important;
+  padding: 8px 12px !important;
+  border-left: 4px solid #805FB4 !important;
+  background: #F6F4E9 !important;
+  color: #2E2E40 !important;
+  font-weight: 400 !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  text-align: left !important;
+}
+
+.aucproduct__card .outstanding-position.note .exratetip,
+.aucproduct__form .outstanding-position.note .exratetip {
+  color: #2E2E40 !important;
+  font-weight: 700 !important;
+}
+
+@media only screen and (min-width: 601px) {
+  .aucproduct__card .outstanding-position.note .exratetip:first-of-type::after,
+  .aucproduct__form .outstanding-position.note .exratetip:first-of-type::after {
+    content: '';
+    display: block;
+  }
+}
+
+.bid-limit-help {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+      -ms-flex-wrap: wrap;
+          flex-wrap: wrap;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+      -ms-flex-align: center;
+          align-items: center;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+  padding: 0 12px 8px;
+  border-left: 4px solid #805FB4;
+  background: #F6F4E9;
+  color: #2E2E40;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.bid-limit-help__icon {
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  -webkit-box-align: center;
+  -webkit-align-items: center;
+      -ms-flex-align: center;
+          align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0 !important;
+  border: 1.5px solid #805FB4 !important;
+  border-radius: 50%;
+  background: transparent !important;
+  -webkit-box-shadow: none !important;
+          box-shadow: none !important;
+  color: #805FB4 !important;
+  font: 700 11px/1 Georgia, serif;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.bid-limit-help__link, .bid-limit-help__link:visited {
+  color: #805FB4 !important;
+  font-weight: 700;
+  text-decoration: underline !important;
+}
+
+.bid-limit-help__pop {
+  -webkit-flex-basis: 100%;
+      -ms-flex-preferred-size: 100%;
+          flex-basis: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid #D5D5D9;
+  background: #FFFFFF;
+  font-size: 12.5px;
+}
+
+.bid-limit-help__pop[hidden] {
+  display: none;
+}
